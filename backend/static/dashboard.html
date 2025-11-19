@@ -1,0 +1,114 @@
+<!-- backend/static/dashboard.html -->
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Dashboard</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card" style="width:920px;">
+      <h2>Screening Dashboard</h2>
+      <div style="display:flex;gap:18px;align-items:center">
+        <div><strong>Total:</strong> <span id="total">0</span></div>
+        <div><strong>ASD count:</strong> <span id="asd_count">0</span></div>
+        <div style="margin-left:auto"><button onclick="location.href='/questions'" class="btn primary">New Screening</button></div>
+      </div>
+
+      <div style="display:flex;gap:18px;margin-top:18px">
+        <div style="flex:1"><canvas id="sexChart"></canvas></div>
+        <div style="flex:1"><canvas id="ethChart"></canvas></div>
+      </div>
+
+      <div style="margin-top:18px">
+        <h3>Age distribution</h3>
+        <canvas id="ageChart" style="max-height:280px"></canvas>
+      </div>
+
+      <div style="margin-top:18px">
+        <h3>Risk Heatmap (Age group × Q-CHAT group)</h3>
+        <div id="heatmapWrap"></div>
+      </div>
+    </div>
+  </div>
+
+<script>
+async function loadDashboard(){
+  const res = await fetch('/api/dashboard');
+  const d = await res.json();
+  document.getElementById('total').innerText = d.total;
+  document.getElementById('asd_count').innerText = d.asd_count;
+
+  // sex chart
+  const sexLabels = Object.keys(d.by_sex || {});
+  const sexData = Object.values(d.by_sex || {});
+  new Chart(document.getElementById('sexChart'), {
+    type: 'pie',
+    data: { labels: sexLabels, datasets: [{ data: sexData }] }
+  });
+
+  // ethnicity chart
+  const ethLabels = Object.keys(d.by_ethnicity || {});
+  const ethData = Object.values(d.by_ethnicity || {});
+  new Chart(document.getElementById('ethChart'), {
+    type: 'bar',
+    data: { labels: ethLabels, datasets: [{ label: 'Count', data: ethData }] }
+  });
+
+  // age histogram
+  const ages = d.ages || [];
+  const buckets = { "0-12":0,"13-36":0,"37-60":0,"61+":0 };
+  ages.forEach(a => {
+    if (a <= 12) buckets["0-12"]++;
+    else if (a <= 36) buckets["13-36"]++;
+    else if (a <= 60) buckets["37-60"]++;
+    else buckets["61+"]++;
+  });
+  new Chart(document.getElementById('ageChart'), {
+    type: 'bar',
+    data: { labels: Object.keys(buckets), datasets: [{ label: 'Count', data: Object.values(buckets) }] }
+  });
+
+  // heatmap via /api/heatmap
+  const hm = await (await fetch('/api/heatmap')).json();
+  buildHeatmap(hm);
+}
+
+function buildHeatmap(hm){
+  const wrap = document.getElementById('heatmapWrap');
+  wrap.innerHTML = '';
+  const table = document.createElement('table');
+  table.style.width='100%'; table.style.borderCollapse='collapse';
+  // header row
+  let th = `<tr><th style="padding:8px;border:1px solid #e2e8f0">Age \\ QCHAT</th>`;
+  hm.q_labels.forEach(q => th += `<th style="padding:8px;border:1px solid #e2e8f0">${q}</th>`); th += `</tr>`;
+  table.innerHTML = th;
+  // rows
+  for(let i=0;i<hm.age_labels.length;i++){
+    const a = hm.age_labels[i];
+    let row = `<tr><td style="padding:8px;border:1px solid #e2e8f0">${a}</td>`;
+    for(let j=0;j<hm.q_labels.length;j++){
+      const cell = hm.matrix[i][j];
+      let pctText = cell.pct === null ? "-" : `${cell.pct.toFixed(1)}%`;
+      // color scale: green->yellow->red
+      let bg = '#fff';
+      if (cell.pct !== null){
+        const v = cell.pct;
+        if (v >= 70) bg = '#fee2e2';     // red-ish
+        else if (v >= 40) bg = '#fff7ed';// yellow-ish
+        else bg = '#ecfdf5';             // green-ish
+      } else bg = '#f8fafc';
+      row += `<td style="padding:8px;border:1px solid #e2e8f0;background:${bg};text-align:center">${pctText}<div style="font-size:12px;color:#475569">${cell.asd}/${cell.total}</div></td>`;
+    }
+    row += `</tr>`;
+    table.innerHTML += row;
+  }
+  wrap.appendChild(table);
+}
+
+loadDashboard();
+</script>
+</body>
+</html>

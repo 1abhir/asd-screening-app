@@ -1,0 +1,56 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>About Autism</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="container">
+    <h2 id="title">About Autism (ASD)</h2>
+    <div style="margin-bottom:12px">
+      <label>Language: </label>
+      <select id="lang">
+        <option value="en">English</option>
+        <option value="hi">Hindi</option>
+      </select>
+    </div>
+    <div id="content"></div>
+    <div style="margin-top:12px">
+      <button onclick="window.location.href='/questions'">Back to screening</button>
+    </div>
+  </div>
+
+<script>
+const TEXT = {
+  en: {
+    title: "About Autism (ASD)",
+    content: `<p>Autism Spectrum Disorder (ASD) is a developmental condition that affects social interaction, communication, interests and behavior. Early screening helps identify children who may benefit from further evaluation.</p>
+      <h3>Signs to watch for</h3><ul>
+      <li>Limited eye contact</li><li>Delayed speech</li><li>Repetitive behaviors</li>
+      </ul>
+      <p>This tool is only a screening — it is not a medical diagnosis. Please consult a professional for confirmatory assessment.</p>`
+  },
+  hi: {
+    title: "ऑटिज्म (ASD) के बारे में",
+    content: `<p>ऑटिज्म स्पेक्ट्रम डिसऑर्डर (ASD) एक विकासात्मक स्थिति है जो सामाजिक बातचीत, संचार, रुचियों और व्यवहार को प्रभावित कर सकती है। जल्दी स्क्रीनिंग से उन बच्चों की पहचान करने में मदद मिल सकती है जिन्हें आगे मूल्यांकन की आवश्यकता हो।</p>
+      <h3>ध्यान देने योग्य संकेत</h3><ul>
+      <li>कम आँखों से संपर्क</li><li>भाषा में देरी</li><li>दोहराने वाले व्यवहार</li>
+      </ul>
+      <p>यह उपकरण केवल एक स्क्रीनिंग है — यह कोई चिकित्सीय निदान नहीं है। पुष्टि हेतु कृपया विशेषज्ञ से संपर्क करें।</p>`
+  }
+};
+
+document.getElementById('lang').addEventListener('change', () => {
+  const l = document.getElementById('lang').value;
+  document.getElementById('title').innerText = TEXT[l].title;
+  document.getElementById('content').innerHTML = TEXT[l].content;
+});
+
+// init
+document.getElementById('lang').value = 'en';
+document.getElementById('title').innerText = TEXT['en'].title;
+document.getElementById('content').innerHTML = TEXT['en'].content;
+</script>
+</body>
+</html>

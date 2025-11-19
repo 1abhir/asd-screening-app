@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>ASD Screening – Q-CHAT</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>ASD Screening (Q-CHAT-10)</h1>
+    <p class="subtitle">Please answer the following questions about your child.</p>
+  </header>
+
+  <main class="card">
+
+    <form id="predictForm">
+
+      <h2>Child Information</h2>
+
+      <div class="row">
+        <div class="col">
+          <label>Age (Months)</label>
+          <input id="Age_Mons" type="number" value="36">
+        </div>
+
+        <div class="col">
+          <label>Sex</label>
+          <select id="Sex">
+            <option value="M">Male</option>
+            <option value="F">Female</option>
+          </select>
+        </div>
+
+        <div class="col">
+          <label>Jaundice at Birth</label>
+          <select id="Jaundice">
+            <option value="no">No</option>
+            <option value="yes">Yes</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col">
+          <label>Ethnicity</label>
+          <select id="Ethnicity">
+            <option>White European</option>
+            <option>Middle Eastern</option>
+            <option>Hispanic</option>
+            <option>Asian</option>
+            <option>African</option>
+            <option>Other</option>
+          </select>
+        </div>
+
+        <div class="col">
+          <label>Family Member with ASD?</label>
+          <select id="Family_mem_with_ASD">
+            <option value="no">No</option>
+            <option value="yes">Yes</option>
+          </select>
+        </div>
+      </div>
+
+      <hr>
+
+      <h2>Q-CHAT-10 Questions</h2>
+
+      <div id="qchat-grid" class="qchat-grid"></div>
+
+      <div class="actions">
+        <button class="btn" type="submit">Predict</button>
+        <button type="button" id="btn-back" class="btn secondary">Back</button>
+      </div>
+
+    </form>
+
+    <div id="resultCard" class="result-card hidden">
+      <h3 id="predText"></h3>
+      <p id="probText"></p>
+    </div>
+
+  </main>
+</div>
+
+<script src="/static/script.js"></script>
+
+</body>
+</html>

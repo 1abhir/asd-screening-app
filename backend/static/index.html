@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>ASD App — Register / Login</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="auth-card">
+    <h2>ASD Screening — Register / Login</h2>
+
+    <div class="tabs">
+      <button id="tab-login" class="tab active">Login</button>
+      <button id="tab-register" class="tab">Register</button>
+    </div>
+
+    <div id="login-panel" class="panel">
+      <input id="login-username" placeholder="Username" />
+      <input id="login-password" placeholder="Password" type="password" />
+      <button id="btn-login" class="btn">Login</button>
+      <p id="login-msg" class="muted"></p>
+    </div>
+
+    <div id="register-panel" class="panel hidden">
+      <input id="reg-username" placeholder="Choose username" />
+      <input id="reg-password" placeholder="Choose password" type="password" />
+      <button id="btn-register" class="btn">Register</button>
+      <p id="reg-msg" class="muted"></p>
+    </div>
+  </div>
+
+  <script src="/static/script.js" defer></script>
+</body>
+</html>

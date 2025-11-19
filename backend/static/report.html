@@ -1,0 +1,100 @@
+<!-- backend/static/report.html -->
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>ASD Report</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="wrap">
+    <div class="card" style="width:720px;">
+      <h2>Screening Report</h2>
+      <div id="report"></div>
+      <div style="margin-top:12px; display:flex; gap:10px;">
+        <button id="backBtn" class="btn secondary">Back to screening</button>
+        <button id="dashboardBtn" class="btn secondary">View Dashboard</button>
+        <button id="csvBtn" class="btn primary">Download CSV</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+function qsParam(name){ return new URLSearchParams(window.location.search).get(name); }
+
+async function loadReport(){
+  const id = qsParam('id'); if(!id){ document.getElementById('report').innerText="Missing report id"; return; }
+  const res = await fetch(`/api/results/${id}`);
+  if(!res.ok){ document.getElementById('report').innerText="Unable to load report"; return; }
+  const r = await res.json();
+  const pct = r.probability;
+  const color = pct >= 70 ? "#ef4444" : (pct >= 40 ? "#f59e0b" : "#16a34a");
+  const html = `
+    <div style="display:flex;gap:20px;align-items:center">
+      <div><canvas id="scoreCanvas" width="160" height="160"></canvas><div style="text-align:center;margin-top:8px;font-weight:700">${pct}%</div></div>
+      <div style="flex:1">
+        <p><strong>Prediction:</strong> ${r.prediction}</p>
+        <p><strong>Age (months):</strong> ${r.Age_Mons}</p>
+        <p><strong>Sex:</strong> ${r.Sex}</p>
+        <p><strong>Ethnicity:</strong> ${r.Ethnicity}</p>
+        <p><strong>QCHAT-10 Score:</strong> ${r.Qchat}</p>
+        <h3>Interpretation</h3>
+        <p id="interpret"></p>
+      </div>
+    </div>
+    <h3 style="margin-top:14px">Answers</h3>
+    <ul id="answersList"></ul>
+  `;
+  document.getElementById('report').innerHTML = html;
+
+  // show interpretation
+  const interp = pct >= 70 ? "High likelihood of ASD-related traits. Recommend specialist evaluation." 
+                : (pct >= 40 ? "Moderate likelihood. Consider follow-up screening or referral." : "Low likelihood. Monitor and consult if concerns persist.");
+  document.getElementById('interpret').innerText = interp;
+
+  // populate answers
+  const ul = document.getElementById('answersList');
+  for(let i=1;i<=10;i++){
+    const v = r['A'+i];
+    const li = document.createElement('li'); li.innerText = `Q${i}: ${v}`;
+    ul.appendChild(li);
+  }
+
+  // draw animated score donut
+  const canvas = document.getElementById('scoreCanvas');
+  const ctx = canvas.getContext('2d');
+  let cur = 0;
+  function animate(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    const cx=canvas.width/2, cy=canvas.height/2, r=60;
+    // background
+    ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2); ctx.fillStyle="#f1f5f9"; ctx.fill();
+    // arc
+    const end = (-Math.PI/2) + (Math.PI*2)*(cur/100);
+    ctx.beginPath(); ctx.moveTo(cx,cy); ctx.arc(cx,cy,r,-Math.PI/2,end); ctx.closePath();
+    const g=ctx.createLinearGradient(0,0,canvas.width,0); g.addColorStop(0,"#6366f1"); g.addColorStop(1,"#06b6d4");
+    ctx.fillStyle = g; ctx.fill();
+    // inner
+    ctx.beginPath(); ctx.arc(cx,cy,r*0.6,0,Math.PI*2); ctx.fillStyle="#fff"; ctx.fill();
+    cur += 2;
+    if(cur <= pct) requestAnimationFrame(animate);
+  }
+  animate();
+
+  // CSV download
+  document.getElementById('csvBtn').addEventListener('click', ()=>{
+    const headers = ['id','created_at','Age_Mons','Sex','Ethnicity','Jaundice','Family_mem_with_ASD','Qchat','A1','A2','A3','A4','A5','A6','A7','A8','A9','A10','prediction','probability'];
+    const row = headers.map(h => r[h]===undefined?'':r[h]);
+    const csv = headers.join(',') + '\n' + row.join(',');
+    const blob = new Blob([csv], {type:'text/csv'}); const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = `report_${id}.csv`; a.click(); URL.revokeObjectURL(url);
+  });
+
+  document.getElementById('backBtn').onclick = ()=> location.href='/questions';
+  document.getElementById('dashboardBtn').onclick = ()=> location.href='/dashboard';
+}
+
+loadReport();
+</script>
+</body>
+</html>
